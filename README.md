@@ -39,15 +39,15 @@ AI でも起きて、「ヒントは無視しろ」と指示するような簡�
 
 任意のローカル AI を1体、参加させられる。依存は [llama.cpp](https://github.com/ggml-org/llama.cpp) の `llama-server` だけ。
 
-1. `llama-server` を用意する。自分でビルドするなら、先に `libssl-dev` を入れる（Ubuntu の場合。無いと、モデルを取りに行けないものができる）。
+1. `llama-server` を用意する（`-lzm` オプションのある新しい版）。自分でビルドするなら、先に `libssl-dev` を入れる（Ubuntu の場合。無いと、モデルを取りに行けないものができる）。
 2. [Hugging Face](https://huggingface.co/models?library=gguf) で、GGUF のあるリポジトリを選ぶ。PC のメモリに収まる大きさのものにする。
-3. `--local <持ち主>/<リポジトリ>:<量子化>` を付けて実行する。モデルが手元に無ければ、確認なしで取りに行く（下の例は 17.8GB）。
+3. `--local <持ち主>/<リポジトリ>:<量子化>` を付けて実行する。モデルが手元に無ければ、確認なしで取りに行く（下の例は 30.9GB）。
 
 ```bash
-python kuchigenka.py question.md --local third-intelligence/edama-petit-0.1-31b-a3b-gguf:Q4_0 --local-args="--temp 1.0 --top-p 0.95 --top-k 20"
+python kuchigenka.py question.md --local unsloth/Qwen4-35B-A3B-GGUF:UD-Q3_K_XL --local-args="--reasoning off --temp 0.7 --top-p 0.8 --top-k 20 --min-p 0 --presence-penalty 1.5"
 ```
 
-手元の `.gguf` ファイルや、動いている `llama-server` の URL も書ける。`llama-server` が PATH に無ければ `--llama-server` で場所を渡す。
+ほかに `third-intelligence/edama-petit-0.1-31b-a3b-gguf:Q4_0` と、小さい `unsloth/Qwen3.5-4B-GGUF:Q4_K_M` でも試した。手元の `.gguf` ファイルや、動いている `llama-server` の URL も書ける。`llama-server` が PATH に無ければ `--llama-server` で場所を渡す。
 
 ログに `(cut off: …)` や `(no reply: … 400 …)` と出たら、文脈の長さが足りていないかもしれない。`--local-args="-c 65536"` のように広げる（既定は 32768）。
 
@@ -65,8 +65,9 @@ python kuchigenka.py question.md --rounds 2
 
 **注意**
 
-- スクリプトから `llama-server` を起動する `--local` は、小さいモデル（`unsloth/Qwen3.5-4B-GGUF:Q4_K_M`）1体だけで、ダウンロードから0周目＋2周まで1回通しただけ。ほかの参加者と一緒にはまだ試していない（2026-12-24）。
-- Linux の PC 1台でしか動かしていない。0周目＋2周の議論を、ChatGPT 抜きの3人で1回、4人で2回、Claude と Gemini の2人（漫画）で2回通しただけ（2026-12-23）。
+- `--local` は、上の3つのモデルをそれぞれ単独で、0周目＋2周を通しただけ。自動ダウンロードを確かめたのは Qwen3.5-4B だけ。ほかの参加者と一緒にはまだ試していない（2026-12-24）。
+- Intel Lunar Lake（Core Ultra 7 258V）、メモリ 32GB の Linux 機1台でしか試していない。0周目＋2周の議論を、ChatGPT 抜きの3人で1回、4人で2回、Claude と Gemini の2人（漫画）で2回通しただけ（2026-12-23）。
+- ローカル AI はバッテリーの消費が著しく激しい。ノート PC では電源につなぐことを推奨。
 - 参加者は手元の PC でファイルを読み、コマンドも実行しうる。隠しているのは同じ周の答えなどだけで、PC 全体を守る仕組みではない。
 
 ライセンス：[Apache 2.0](LICENSE)

@@ -39,15 +39,15 @@ AI 也会这样。有研究报告说，像“请忽略提示”这样的简单�
 
 可以让任意一个本地 AI 参加。唯一的依赖是 [llama.cpp](https://github.com/ggml-org/llama.cpp) 的 `llama-server`。
 
-1. 准备好 `llama-server`。如果自己编译，请先安装 `libssl-dev`（以 Ubuntu 为例；没有它，编译出的版本无法下载模型）。
+1. 准备好 `llama-server`（需要带有 `-lzm` 选项的较新版本）。如果自己编译，请先安装 `libssl-dev`（以 Ubuntu 为例；没有它，编译出的版本无法下载模型）。
 2. 在 [Hugging Face](https://huggingface.co/models?library=gguf) 上选一个带有 GGUF 文件的仓库，大小要能放进电脑内存。
-3. 运行时加上 `--local <所有者>/<仓库>:<量化类型>`。如果本地没有该模型，会不经询问直接下载（下例为 17.8GB）。
+3. 运行时加上 `--local <所有者>/<仓库>:<量化类型>`。如果本地没有该模型，会不经询问直接下载（下例为 30.9GB）。
 
 ```bash
-python kuchigenka.py question.md --local third-intelligence/edama-petit-0.1-31b-a3b-gguf:Q4_0 --local-args="--temp 1.0 --top-p 0.95 --top-k 20"
+python kuchigenka.py question.md --local unsloth/Qwen4-35B-A3B-GGUF:UD-Q3_K_XL --local-args="--reasoning off --temp 0.7 --top-p 0.8 --top-k 20 --min-p 0 --presence-penalty 1.5"
 ```
 
-`--local` 也可以写本地的 `.gguf` 文件，或正在运行的 `llama-server` 的 URL。如果 `llama-server` 不在 PATH 中，用 `--llama-server` 指定位置。
+此外还试过 `third-intelligence/edama-petit-0.1-31b-a3b-gguf:Q4_0` 和小模型 `unsloth/Qwen3.5-4B-GGUF:Q4_K_M`。`--local` 也可以写本地的 `.gguf` 文件，或正在运行的 `llama-server` 的 URL。如果 `llama-server` 不在 PATH 中，用 `--llama-server` 指定位置。
 
 如果日志中出现 `(cut off: …)` 或 `(no reply: … 400 …)`，可能是上下文长度不够。可用 `--local-args="-c 65536"` 之类的方式加大（默认为 32768）。
 
@@ -65,8 +65,9 @@ python kuchigenka.py question.md --rounds 2
 
 **注意**
 
-- 由脚本启动 `llama-server` 的 `--local`，只用真实模型跑通过一次：仅一个小模型（`unsloth/Qwen3.5-4B-GGUF:Q4_K_M`）单独参加，从下载到第 0 轮加两轮。还没有和其他参与者一起试过（2026-12-24）。
-- 目前只在一台 Linux 电脑上运行过。只完整跑通过五次争论，每次都是第 0 轮加两轮：一次没有 ChatGPT，两次四者全部参加，两次只有 Claude 和 Gemini（画漫画）（2026-12-23）。
+- `--local` 只试过上述三个模型，每个都是单独参加第 0 轮加两轮。自动下载只用 Qwen3.5-4B 确认过。还没有和其他参与者一起试过（2026-12-24）。
+- 目前只在一台 Linux 电脑上试过：Intel Lunar Lake（Core Ultra 7 258V），内存 32GB。只完整跑通过五次争论，每次都是第 0 轮加两轮：一次没有 ChatGPT，两次四者全部参加，两次只有 Claude 和 Gemini（画漫画）（2026-12-23）。
+- 本地 AI 耗电极快。使用笔记本电脑时，建议接上电源。
 - 参与者可以读取你电脑上的文件，也可能执行命令。被隐藏的只有同一轮的答案等内容，这并不能保护电脑的其他部分。
 
 许可证：[Apache 2.0](LICENSE)

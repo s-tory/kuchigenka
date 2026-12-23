@@ -39,15 +39,15 @@ It happens to AIs too, and one study reports that simple fixes, such as telling 
 
 You can add any one local AI. The only dependency is `llama-server` from [llama.cpp](https://github.com/ggml-org/llama.cpp).
 
-1. Get `llama-server`. If you build it yourself, install `libssl-dev` first (on Ubuntu; without it, the result cannot download models).
+1. Get `llama-server` (a recent version that has the `-lzm` option). If you build it yourself, install `libssl-dev` first (on Ubuntu; without it, the result cannot download models).
 2. On [Hugging Face](https://huggingface.co/models?library=gguf), pick a repository that has GGUF files, in a size that fits in your PC's memory.
-3. Run the script with `--local <owner>/<repo>:<quantization>`. If the model is not on your PC yet, it is downloaded without asking (17.8 GB for the example below).
+3. Run the script with `--local <owner>/<repo>:<quantization>`. If the model is not on your PC yet, it is downloaded without asking (30.9 GB for the example below).
 
 ```bash
-python kuchigenka.py question.md --local third-intelligence/edama-petit-0.1-31b-a3b-gguf:Q4_0 --local-args="--temp 1.0 --top-p 0.95 --top-k 20"
+python kuchigenka.py question.md --local unsloth/Qwen4-35B-A3B-GGUF:UD-Q3_K_XL --local-args="--reasoning off --temp 0.7 --top-p 0.8 --top-k 20 --min-p 0 --presence-penalty 1.5"
 ```
 
-`--local` also takes a `.gguf` file on your PC, or the URL of a running `llama-server`. If `llama-server` is not on your PATH, pass its location with `--llama-server`.
+We have also tried `third-intelligence/edama-petit-0.1-31b-a3b-gguf:Q4_0` and the small `unsloth/Qwen3.5-4B-GGUF:Q4_K_M`. `--local` also takes a `.gguf` file on your PC, or the URL of a running `llama-server`. If `llama-server` is not on your PATH, pass its location with `--llama-server`.
 
 If the log shows `(cut off: …)` or `(no reply: … 400 …)`, the context size may be too small. Raise it, for example with `--local-args="-c 65536"` (the default is 32768).
 
@@ -65,8 +65,9 @@ Drawings stay in the working directories, and everyone gets their file paths in 
 
 **Caveats**
 
-- `--local`, where the script starts `llama-server`, has only been run once with a real model: a small one (`unsloth/Qwen3.5-4B-GGUF:Q4_K_M`) on its own, from download through round 0 plus two rounds. It has not been tried together with the other participants (2026-12-24).
-- It has only been run on one Linux PC. Only five debates have been completed, each round 0 plus two rounds: one without ChatGPT, two with all four, and two with just Claude and Gemini (drawing manga) (2026-12-23).
+- `--local` has only been tried with the three models above, each on its own for round 0 plus two rounds. Automatic download has only been checked with Qwen3.5-4B. It has not been tried together with the other participants (2026-12-24).
+- It has only been tried on one Linux PC: Intel Lunar Lake (Core Ultra 7 258V) with 32 GB of memory. Only five debates have been completed, each round 0 plus two rounds: one without ChatGPT, two with all four, and two with just Claude and Gemini (drawing manga) (2026-12-23).
+- A local AI drains the battery extremely fast. On a laptop, we recommend plugging in.
 - Participants can read files on your PC and may run commands. Only things like same-round answers are hidden from them; this does not protect the rest of your PC.
 
 License: [Apache 2.0](LICENSE)

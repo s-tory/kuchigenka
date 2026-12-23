@@ -154,7 +154,10 @@ def start_llama(kind, value, a, log):
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
     cmd = [a.llama_server, "-hf" if kind == "repo" else "-m", value, "--host", "127.0.0.1", "--port", str(port),
-           "-c", "32768", "-np", "1", "--jinja", "--no-mmproj"] + shlex.split(a.local_args)
+           "-c", "32768", "-np", "1", "--jinja", "--no-mmproj",
+           # Save memory: read big embedding tables from disk as needed (Qwen4-35B-A3B has 11 GB of them and
+           # did not fit in 30 GB of RAM otherwise, 2026-12-24), and keep no extra prompt cache
+           "-lm", "mmap", "-lzm", "on", "-cram", "0"] + shlex.split(a.local_args)  # later options win
     print(f"Starting {value} (downloads it first if it is not here yet). Progress: {log}", flush=True)
     with log.open("w") as f:
         # Its own process group, so that stopping it also stops whatever a wrapper script started
@@ -331,6 +334,13 @@ def main():
             proc, url = start_llama(kind, value, a, work / "llama-server.log")
         except RuntimeError as e:
             sys.exit(str(e))
+
+        def quit_now(sig, _):
+            # Stop llama-server first: Python waits for replies in progress before it exits
+            stop_llama(proc)
+            sys.exit(128 + sig)
+        signal.signal(signal.SIGTERM, quit_now)
+        signal.signal(signal.SIGINT, quit_now)
     try:
         debate(a, make_agents(a, local_name, url), question, agents_md, md_note, stamp, out, work,
                f"{local_name} = {value}" if value else None)
