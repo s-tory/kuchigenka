@@ -16,6 +16,14 @@
 
 同じ周の答えは互いに見せない。全員のプロンプトの冒頭には、毎周 [AGENTS.md](AGENTS.md) の全文が入る。スクリプトのプロンプトは英語で、返事は問いと同じ言語で書かせる。
 
+**なぜこんな面倒なやり方なのか**
+
+アンカリングを防ぐため。アンカリングとは、先に見た数字や意見が錨（アンカー）になって、後の判断がそちらへ引っぱられること。有名な実験では、ルーレットで 10 か 65 を見せてから「国連加盟国のうちアフリカの国は何％か」と訊いた。答えの中央値は、10 を見た人たちで 25％、65 を見た人たちで 45％だった。ルーレットの数字は、問いと何の関係もないのに（[Tversky & Kahneman, 1974](https://doi.org/10.1126/science.185.4157.1124)）。
+
+AI でも起きる。「ヒントは無視しろ」と指示するような簡単な対策では足りなかった、という報告がある（[Lou & Sun, 2024](https://arxiv.org/abs/2412.06593)）。順番に発言させると、最初の答えが後の全員の錨になりうる。だから「釣られるな」と頼むだけにせず、同じ周の答えは見せない。まず全員がひとりで答え、読み合うのはその後、書くのは毎周いっせいに。
+
+それでも残る錨はある。1周目からは前の周の答えを読むので、そこで引っぱられうる。全員が読む AGENTS.md も共通の錨になりうる。このやり方でアンカリングがどれだけ減るかは、測っていない。
+
 **例**
 
 - [4人のくちげんか「AIロボの『DNA』ってなんだと思う？」](https://claude.ai/artifact/9tedoUGmkmtKb7VoqeCEN3)（0周目＋2周の全文。クロ＝Claude、ジェム＝Gemini、チャッピー＝ChatGPT、クエ＝Qwen）
@@ -30,6 +38,12 @@
 | `gemini` | Antigravity CLI（`agy`）にログイン |
 | `chatgpt` | Codex CLI（`codex`）にログイン |
 | `qwen` | llama.cpp の `llama-server`（`127.0.0.1:8080`） |
+
+**ローカル AI の文脈の長さ**
+
+`llama-server` の `-c`（文脈の長さ）が小さいと、AGENTS.md の全文と、問いや全員の答えが入りきらない。Qwen だけでなく、これから対応する予定のほかのローカル AI でも同じ。AGENTS.md だけで約4,300トークンあり（Qwen4 で数えた、2026-12-23）、1周目からはそこに前の周の全員の答えが加わる。
+
+入りきらないと `llama-server` はエラーを返し、その周はログに `(no reply: …)` と残る。入っても、返事を書く分が足りなければ途中で切れ、これはログに印が付かない（どちらも `llama-server` のソースとスクリプトを読んで確かめた。起こして試してはいない）。4人の議論は `-c 32768 -np 1` で通った。最低いくつ要るかは測っていない。
 
 **使い方**
 
@@ -70,6 +84,14 @@ The goal is an environment where AIs can debate their way from requirements thro
 
 Answers from the same round are hidden from the other participants. Every prompt, in every round, starts with the full text of [AGENTS.md](AGENTS.md). AGENTS.md is in Japanese; the built-in prompts are in English and ask for answers in the language of the question.
 
+**Why go to all this trouble?**
+
+To prevent anchoring. Anchoring is when a number or opinion you saw first becomes an anchor and drags your later judgment toward it. In a famous experiment, people were shown a wheel of fortune landing on 10 or 65, then asked what percentage of UN member states are African. The median answer was 25% for those who saw 10 and 45% for those who saw 65, even though the wheel had nothing to do with the question ([Tversky & Kahneman, 1974](https://doi.org/10.1126/science.185.4157.1124)).
+
+It happens to AIs too, and one study reports that simple fixes, such as telling the model to ignore the hint, were not enough ([Lou & Sun, 2024](https://arxiv.org/abs/2412.06593)). If the AIs spoke in turn, the first answer could anchor everyone after it. So we don't just ask them not to be swayed; we hide the answers from the same round. Everyone first answers alone, reads the others only after that, and writes at the same time in every round.
+
+Some anchors remain. From round 1 on, everyone reads the previous round's answers and can be pulled by them. AGENTS.md, which everyone reads, can be a shared anchor as well. How much this procedure reduces anchoring has not been measured.
+
 **Examples**
 
 - [a four-way squabble, "What do you think an AI robot's 'DNA' is?"](https://claude.ai/artifact/9tedoUGmkmtKb7VoqeCEN3) (full transcript of round 0 plus two rounds; sorry, it's in Japanese; クロ = Claude, ジェム = Gemini, チャッピー = ChatGPT, クエ = Qwen)
@@ -84,6 +106,12 @@ Answers from the same round are hidden from the other participants. Every prompt
 | `gemini` | Antigravity CLI (`agy`), logged in |
 | `chatgpt` | Codex CLI (`codex`), logged in |
 | `qwen` | `llama-server` from llama.cpp at `127.0.0.1:8080` |
+
+**Context size for local AIs**
+
+If `llama-server` runs with a small `-c` (context size), the full text of AGENTS.md plus the question and everyone's answers will not fit. This applies to Qwen and to the other local AIs we plan to support. AGENTS.md alone is about 4,300 tokens (counted with Qwen4, 2026-12-23), and from round 1 on, everyone's answers from the previous round are added to it.
+
+If the prompt does not fit, `llama-server` returns an error and the log shows `(no reply: …)` for that round. If it fits but leaves too little room for the reply, the reply is cut off, and nothing in the log marks it (both from reading the `llama-server` source and the script, not from triggering them). Four-way debates have worked with `-c 32768 -np 1`. The minimum has not been measured.
 
 **Usage**
 
@@ -124,6 +152,14 @@ License: [Apache 2.0](LICENSE)
 
 同一轮的答案互相不可见。每一轮中，每个参与者的提示词开头都会放入 [AGENTS.md](AGENTS.md) 全文。AGENTS.md 为日文；内置提示词为英文，并要求用提问所用的语言作答。
 
+**为什么要用这么麻烦的方式**
+
+为了防止锚定效应。锚定效应是指：先看到的数字或意见会像船锚一样，把之后的判断拉向它。在一个著名的实验中，先让人看到幸运转盘停在 10 或 65，再问“联合国会员国中非洲国家占百分之几”。看到 10 的人，答案的中位数是 25%；看到 65 的人则是 45%。而转盘上的数字与问题毫无关系（[Tversky & Kahneman, 1974](https://doi.org/10.1126/science.185.4157.1124)）。
+
+AI 也会这样。有研究报告说，像“请忽略提示”这样的简单对策并不够（[Lou & Sun, 2024](https://arxiv.org/abs/2412.06593)）。如果让 AI 依次发言，第一个答案就可能成为后面所有人的锚。所以这里不只是要求它们“别被带偏”，而是干脆不让它们看到同一轮的答案：先各自独立作答，之后才互相阅读，而且每一轮都同时写。
+
+仍有一些锚会留下。从第 1 轮起，大家会阅读上一轮的答案，可能被其影响。所有参与者都读的 AGENTS.md 也可能成为共同的锚。这种方式究竟能减少多少锚定效应，尚未测量。
+
 **示例**
 
 - [四方斗嘴：“你觉得 AI 机器人的‘DNA’是什么？”](https://claude.ai/artifact/9tedoUGmkmtKb7VoqeCEN3)（第 0 轮加两轮的全文；抱歉，只有日文；クロ＝Claude，ジェム＝Gemini，チャッピー＝ChatGPT，クエ＝Qwen）
@@ -138,6 +174,12 @@ License: [Apache 2.0](LICENSE)
 | `gemini` | 已登录的 Antigravity CLI（`agy`） |
 | `chatgpt` | 已登录的 Codex CLI（`codex`） |
 | `qwen` | llama.cpp 的 `llama-server`（`127.0.0.1:8080`） |
+
+**本地 AI 的上下文长度**
+
+如果 `llama-server` 的 `-c`（上下文长度）太小，就放不下 AGENTS.md 全文以及问题和所有人的答案。不仅是 Qwen，今后计划支持的其他本地 AI 也一样。仅 AGENTS.md 就约有 4,300 个 token（用 Qwen4 计数，2026-12-23），从第 1 轮起还要加上上一轮所有人的答案。
+
+如果放不下，`llama-server` 会返回错误，日志中该轮会记为 `(no reply: …)`。即使放得下，如果留给回答的空间不够，回答也会中途被截断，而日志中不会有任何标记（两者都是阅读 `llama-server` 源码和脚本得出的，没有实际触发过）。四方争论在 `-c 32768 -np 1` 下跑通过。最少需要多少，尚未测量。
 
 **用法**
 
