@@ -10,12 +10,14 @@ Python の依存は標準ライブラリだけ。クロの隔離に bubblewrap�
   クロ: Claude Code CLI（`claude -p`）にログイン済み
   ジェム: Antigravity CLI（`agy -p`）にログイン済み。個人アカウントの Gemini CLI は
           2026-06-18 で終わり、こちらに移った（gemini-cli の README、2026-12-23 に確認）
-  クエ: llama.cpp の server（OpenAI 互換 API）。AGENTS.md を渡すなら -c を十分大きく
+  クエ: llama.cpp の server（OpenAI 互換 API）。AGENTS.md と全員の答えが入るよう -c を十分大きく
 
 各自の作業場所はログの横に残る（kuchigenka-日時/周/名前/）。描いた絵もそこに残る。
 
 使い方:
-  python kuchigenka.py question.md --agents-md ~/monogokoro/AGENTS.md --rounds 2
+  python kuchigenka.py question.md --rounds 2
+
+全員のプロンプトの冒頭に、毎周かならず AGENTS.md の全文を入れる（既定はこのスクリプトの隣のもの）。
 """
 import argparse
 import concurrent.futures as cf
@@ -59,10 +61,17 @@ def hidden(cwd, round0, others_home):
 
 
 def ask_kuro(prompt, cwd, round0):
-    box = ["bwrap", "--die-with-parent", "--dev-bind", "/", "/"]
+    me = cwd.resolve()
+    work = me.parent.parent
+    box = ["bwrap", "--die-with-parent", "--dev-bind", "/", "/", "--ro-bind", str(work), str(work)]
     for d in hidden(cwd, round0, JEMU_HOME):
         box += ["--tmpfs", d]  # 空のフォルダに見せる
-    return run_cli(box + ["claude", "-p"], prompt, cwd)
+    box += ["--bind", str(me), str(me), "--chdir", str(me)]  # 議論のフォルダの中で書けるのは自分の所だけ
+    # claude -p は既定だと、自分の作業場所にも書けず、前の周の分も読めない
+    cmd = ["claude", "--permission-mode", "acceptEdits"]
+    for r in range(int(me.parent.name)):
+        cmd += ["--add-dir", str(work / str(r))]
+    return run_cli(box + cmd + ["-p"], prompt, cwd)
 
 
 def ask_jemu(prompt, cwd, round0):
@@ -160,7 +169,8 @@ def ask_all(agents, prompts, workdir):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("question", help="問いを書いたテキストファイル")
-    p.add_argument("--agents-md", help="全員に最初に渡す AGENTS.md")
+    p.add_argument("--agents-md", default=pathlib.Path(__file__).resolve().parent / "AGENTS.md",
+                   help="全員に最初に渡す AGENTS.md（既定: このスクリプトの隣）")
     p.add_argument("--round0", default="round0", help="0周目の答えの置き場（<名前>.md）")
     p.add_argument("--rounds", type=int, default=2, help="1周目から何周まわすか")
     p.add_argument("--kue-url", default="http://127.0.0.1:8080/v1/chat/completions")
@@ -174,11 +184,11 @@ def main():
     agents = make_agents(a)
     names = "・".join(agents)
     question = pathlib.Path(a.question).read_text()
-    agents_md, md_note = "", "なし"
-    if a.agents_md:
-        raw = pathlib.Path(a.agents_md).read_bytes()
-        agents_md = raw.decode() + "\n---\n"
-        md_note = f"{a.agents_md}（sha256 {hashlib.sha256(raw).hexdigest()[:12]}）"
+    raw = pathlib.Path(a.agents_md).read_bytes()  # 無ければここで止まる
+    if not raw.strip():
+        p.error(f"{a.agents_md} が空")
+    agents_md = raw.decode() + "\n---\n"
+    md_note = f"{a.agents_md}（sha256 {hashlib.sha256(raw).hexdigest()[:12]}）"
 
     stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
     out = pathlib.Path(a.out or f"kuchigenka-{stamp}.md")
