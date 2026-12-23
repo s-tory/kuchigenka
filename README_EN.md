@@ -2,9 +2,7 @@
 
 [日本語](README.md) | English | [中文](README_CN.md)
 
-An app that throws one topic at several AIs and lets them argue it back and forth. A time thief.
-
-It exists for the fun of watching AIs chat. All there is to it is `kuchigenka.py`, the script that runs the debate.
+An app that throws one topic at several AIs and lets them argue it back and forth. All there is to it is `kuchigenka.py`, the script that runs the debate. A time thief.
 
 **How it works**
 
@@ -22,7 +20,8 @@ It happens to AIs too, and one study reports that simple fixes, such as telling 
 
 **Examples**
 
-- [a four-way squabble, "What do you think an AI robot's 'DNA' is?"](https://claude.ai/artifact/9tedoUGmkmtKb7VoqeCEN3) (full transcript of round 0 plus two rounds; sorry, it's in Japanese; クロ = Claude, ジェム = Gemini, チャッピー = ChatGPT, クエ = Qwen)
+- [a four-way squabble, "The Kinoko–Takenoko War"](https://claude.ai/artifact/MdbkSamtGJza1RuE57k54f), Japan's classic snack feud: chocolate mushrooms vs. chocolate bamboo shoots (full transcript of round 0 plus two rounds; sorry, it's in Japanese; クロ = Claude, ジェム = Gemini, チャッピー = ChatGPT, クエ = Qwen)
+- [a four-way squabble, "What do you think an AI robot's 'DNA' is?"](https://claude.ai/artifact/9tedoUGmkmtKb7VoqeCEN3) (full transcript of round 0 plus two rounds; also in Japanese)
 - [a four-way squabble, "Two AI robots meet and get married: what does that even mean?"](https://claude.ai/artifact/HEvRDpixH69Uri2LLkvrCC) (full transcript of round 0 plus two rounds; also in Japanese)
 - [a two-way manga battle, "What matters most in manga: the art or the story?"](https://claude.ai/artifact/8RiUcUXunaGRWZcyxhTSkX) (six manga drawn by Claude and Gemini, plus everything they said; also in Japanese)
 

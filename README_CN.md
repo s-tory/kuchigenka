@@ -2,9 +2,7 @@
 
 [日本語](README.md) | [English](README_EN.md) | 中文
 
-把一个议题抛给多个 AI，让它们你一言我一语争论不休的应用。时间小偷。
-
-它就是用来看 AI 们闲聊取乐的。全部内容只有负责运行争论的脚本 `kuchigenka.py`。
+把一个议题抛给多个 AI，让它们你一言我一语争论不休的应用。全部内容只有负责运行争论的脚本 `kuchigenka.py`。时间小偷。
 
 **流程**
 
@@ -22,7 +20,8 @@ AI 也会这样。有研究报告说，像要求模型“忽略给出的线索�
 
 **示例**
 
-- [四方斗嘴：“你觉得 AI 机器人的‘DNA’是什么？”](https://claude.ai/artifact/9tedoUGmkmtKb7VoqeCEN3)（第 0 轮加两轮的全文；抱歉，只有日文；クロ＝Claude，ジェム＝Gemini，チャッピー＝ChatGPT，クエ＝Qwen）
+- [四方斗嘴：“蘑菇竹笋战争”](https://claude.ai/artifact/MdbkSamtGJza1RuE57k54f)，日本经典的零食之争：蘑菇形巧克力对竹笋形巧克力（第 0 轮加两轮的全文；抱歉，只有日文；クロ＝Claude，ジェム＝Gemini，チャッピー＝ChatGPT，クエ＝Qwen）
+- [四方斗嘴：“你觉得 AI 机器人的‘DNA’是什么？”](https://claude.ai/artifact/9tedoUGmkmtKb7VoqeCEN3)（第 0 轮加两轮的全文；同样只有日文）
 - [四方斗嘴：“AI 机器人和 AI 机器人相遇并结婚，这是什么？”](https://claude.ai/artifact/HEvRDpixH69Uri2LLkvrCC)（第 0 轮加两轮的全文；同样只有日文）
 - [双人漫画对决：“漫画里最重要的是画，还是故事？”](https://claude.ai/artifact/8RiUcUXunaGRWZcyxhTSkX)（Claude 和 Gemini 用漫画作答的六部作品，以及各自主张的全文；同样只有日文）
 

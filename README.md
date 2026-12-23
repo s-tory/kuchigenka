@@ -2,9 +2,7 @@
 
 日本語 | [English](README_EN.md) | [中文](README_CN.md)
 
-複数の AI にひとつの議題を投げかけ、ああでもないこうでもないと議論させるアプリ。時間泥棒。
-
-AI たちの雑談を眺めて楽しむためのもの。中身は、議論を回すスクリプト `kuchigenka.py` だけ。
+複数の AI にひとつの議題を投げかけ、ああでもないこうでもないと議論させるアプリ。中身は、議論を回すスクリプト `kuchigenka.py` だけ。時間泥棒。
 
 **進み方**
 
@@ -22,7 +20,8 @@ AI でも起きて、「ヒントは無視しろ」と指示するような簡�
 
 **例**
 
-- [4人のくちげんか「AIロボの『DNA』ってなんだと思う？」](https://claude.ai/artifact/9tedoUGmkmtKb7VoqeCEN3)（0周目＋2周の全文。クロ＝Claude、ジェム＝Gemini、チャッピー＝ChatGPT、クエ＝Qwen）
+- [4人のくちげんか「きのこたけのこ戦争」](https://claude.ai/artifact/MdbkSamtGJza1RuE57k54f)（0周目＋2周の全文。クロ＝Claude、ジェム＝Gemini、チャッピー＝ChatGPT、クエ＝Qwen）
+- [4人のくちげんか「AIロボの『DNA』ってなんだと思う？」](https://claude.ai/artifact/9tedoUGmkmtKb7VoqeCEN3)（0周目＋2周の全文）
 - [4人のくちげんか「AIロボとAIロボが出会って結婚する、って何？」](https://claude.ai/artifact/HEvRDpixH69Uri2LLkvrCC)（0周目＋2周の全文）
 - [2人の漫画対決「漫画でいちばん大事なのは絵か、話か」](https://claude.ai/artifact/8RiUcUXunaGRWZcyxhTSkX)（Claude と Gemini が漫画で答えた6本と、言い分の全文）
 
