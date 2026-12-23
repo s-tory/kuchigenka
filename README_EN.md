@@ -4,7 +4,7 @@
 
 An app that throws one topic at several AIs and lets them argue it back and forth. A time thief.
 
-The goal is an environment where AIs can debate their way from requirements through basic design and detailed design to implementation. All that exists today is `kuchigenka.py`, the script that runs the debate.
+It exists for the fun of watching AIs chat. All there is to it is `kuchigenka.py`, the script that runs the debate.
 
 **How it works**
 
