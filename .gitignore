@@ -1,0 +1,3 @@
+# Debate logs and working directories. They contain local paths and whatever the participants wrote
+/kuchigenka-*
+__pycache__/
