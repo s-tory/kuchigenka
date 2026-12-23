@@ -16,15 +16,15 @@
 
 **为什么要用这么麻烦的方式**
 
-为了防止锚定效应：先看到的数字或意见会像船锚一样，把之后的判断拉向它。有一个实验，在问“联合国会员国中非洲国家占百分之几”之前，先让人看幸运转盘。看到 10 的人，答案的中位数是 25%；看到 65 的人则是 45%（[Tversky & Kahneman, 1974](https://doi.org/10.1126/science.185.4157.1124)）。
+为了防止锚定效应：先看到的数字或意见会像船锚一样，把之后的判断拉向它。在一个实验中，先让受试者看幸运转盘，再问“联合国会员国中非洲国家占百分之几”。看到 10 的受试者，答案的中位数为 25%；看到 65 的则为 45%（[Tversky & Kahneman, 1974](https://doi.org/10.1126/science.185.4157.1124)）。
 
-AI 也会这样。有研究报告说，像“请忽略提示”这样的简单对策并不够（[Lou & Sun, 2024](https://arxiv.org/abs/2412.06593)）。所以这里不只是要求它们“别被带偏”，而是不让它们看到同一轮的答案。不过，上一轮的答案和 AGENTS.md 仍可能影响它们。究竟能减少多少锚定效应，尚未测量。
+AI 也会这样。有研究报告说，像要求模型“忽略给出的线索”这样的简单对策并不够（[Lou & Sun, 2024](https://arxiv.org/abs/2412.06593)）。所以这里不只是要求它们“别被带偏”，而是不让它们看到同一轮的答案。不过，上一轮的答案和 AGENTS.md 仍可能影响它们。究竟能减少多少锚定效应，尚未测量。
 
 **示例**
 
 - [四方斗嘴：“你觉得 AI 机器人的‘DNA’是什么？”](https://claude.ai/artifact/9tedoUGmkmtKb7VoqeCEN3)（第 0 轮加两轮的全文；抱歉，只有日文；クロ＝Claude，ジェム＝Gemini，チャッピー＝ChatGPT，クエ＝Qwen）
 - [四方斗嘴：“AI 机器人和 AI 机器人相遇并结婚，这是什么？”](https://claude.ai/artifact/HEvRDpixH69Uri2LLkvrCC)（第 0 轮加两轮的全文；同样只有日文）
-- [双人漫画对决：“漫画里最重要的是画，还是故事？”](https://claude.ai/artifact/8RiUcUXunaGRWZcyxhTSkX)（Claude 和 Gemini 用漫画作答的六部作品，以及各自说法的全文；同样只有日文）
+- [双人漫画对决：“漫画里最重要的是画，还是故事？”](https://claude.ai/artifact/8RiUcUXunaGRWZcyxhTSkX)（Claude 和 Gemini 用漫画作答的六部作品，以及各自主张的全文；同样只有日文）
 
 **参与者**
 
@@ -57,17 +57,17 @@ python kuchigenka.py question.md --local unsloth/Qwen4-35B-A3B-GGUF:UD-Q3_K_XL -
 python kuchigenka.py question.md --rounds 2
 ```
 
-把问题写在 `question.md` 里。默认是 `claude`、`gemini`、`chatgpt` 三者。如需从中挑选：`--only claude gemini`；如需加入本地 AI：`--local`。ChatGPT 的推理强度默认为 `high`（可用 `--chatgpt-effort` 更改）。
+把问题写在 `question.md` 里。默认由 `claude`、`gemini`、`chatgpt` 三个参加。若只要其中几个，用 `--only claude gemini`；若要加入本地 AI，用 `--local`。ChatGPT 的推理强度默认为 `high`（可用 `--chatgpt-effort` 更改）。
 
 **让它们画画时**
 
-画好的图会留在工作文件夹里，下一轮会把文件路径告诉所有参与者（本地 AI 看不到图）。画图比较花时间，建议把时限延长到 `--timeout 1200` 左右。Claude 画的是 SVG；如果装有带 librsvg 的 `ffmpeg`，它会自己转换成 PNG，检查修改后再作答。
+画好的图会留在工作文件夹里，下一轮所有参与者都会收到文件路径（本地 AI 看不到图）。画图比较花时间，建议把时限延长到 `--timeout 1200` 左右。Claude 画的是 SVG；如果装有带 librsvg 的 `ffmpeg`，它会自己转换成 PNG，检查修改后再作答。
 
 **注意**
 
 - `--local` 只试过上述三个模型，每个都是单独参加第 0 轮加两轮。自动下载只用 Qwen3.5-4B 确认过。还没有和其他参与者一起试过（2026-12-24）。
-- 目前只在一台 Linux 电脑上试过：Intel Lunar Lake（Core Ultra 7 258V），内存 32GB。只完整跑通过五次争论，每次都是第 0 轮加两轮：一次没有 ChatGPT，两次四者全部参加，两次只有 Claude 和 Gemini（画漫画）（2026-12-23）。
+- 目前只在一台 Linux 电脑上试过：Intel Lunar Lake（Core Ultra 7 258V），内存 32GB。只完整跑通过五次争论，每次都是第 0 轮加两轮：一次没有 ChatGPT，两次四个全部参加，两次只有 Claude 和 Gemini（画漫画）（2026-12-23）。
 - 本地 AI 耗电极快。使用笔记本电脑时，建议接上电源。
-- 参与者可以读取你电脑上的文件，也可能执行命令。被隐藏的只有同一轮的答案等内容，这并不能保护电脑的其他部分。
+- 参与者可以读取你电脑上的文件，也可能执行命令。被隐藏的只有同一轮的答案等内容，这并不是保护整台电脑的机制。
 
 许可证：[Apache 2.0](LICENSE)
