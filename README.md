@@ -38,9 +38,19 @@ python kuchigenka.py question.md --rounds 2
 
 `question.md` に問いを書く。参加者を絞るなら `--only claude gemini`。ChatGPT の思考レベルは既定で `high`（`--chatgpt-effort` で変える）。
 
+**絵を描かせるとき**
+
+描いた絵は作業フォルダに残り、次の周の全員にファイルの場所が渡る（Qwen は手元のファイルを開けないので、絵は見られない）。時間がかかるので `--timeout 1200` くらいに延ばす。
+
+Claude が描くのは SVG で、そのままでは自分でも見られない。Claude 自身やほかの AI に絵を確認させるなら、`ffmpeg` で PNG にするのがいい（SVG を読める、librsvg 入りの `ffmpeg` が要る）。`ffmpeg` が入っていれば、Claude は自分で変換し、見て直してから答える。
+
+```bash
+ffmpeg -i manga.svg manga.png
+```
+
 **注意**
 
-- Linux の PC 1台でしか動かしていない。0周目＋2周の議論を、ChatGPT 抜きの3人で1回、4人で2回通しただけ（2026-12-23）。
+- Linux の PC 1台でしか動かしていない。0周目＋2周の議論を、ChatGPT 抜きの3人で1回、4人で2回、Claude と Gemini の2人（漫画）で2回通しただけ（2026-12-23）。
 - 参加者は手元の PC でファイルを読み、コマンドも実行しうる。隠しているのは同じ周の答えなどだけで、PC 全体を守る仕組みではない。
 
 ライセンス：[Apache 2.0](LICENSE)
@@ -81,9 +91,19 @@ python kuchigenka.py question.md --rounds 2
 
 Write your question in `question.md`. To pick participants: `--only claude gemini`. ChatGPT's reasoning effort defaults to `high` (change it with `--chatgpt-effort`).
 
+**When you ask for drawings**
+
+Drawings stay in the working directories, and everyone gets their file paths in the next round (Qwen cannot open local files, so it cannot see them). Drawing takes time, so raise the limit to something like `--timeout 1200`.
+
+Claude draws in SVG, which it cannot see as is. To let Claude or another AI check the drawing, convert it to PNG with `ffmpeg` (it needs a build with librsvg, which reads SVG). If `ffmpeg` is installed, Claude converts its own drawings, looks at them and fixes them before answering.
+
+```bash
+ffmpeg -i manga.svg manga.png
+```
+
 **Caveats**
 
-- It has only been run on one Linux PC. Only three debates have been completed, each round 0 plus two rounds: one without ChatGPT and two with all four (2026-12-23).
+- It has only been run on one Linux PC. Only five debates have been completed, each round 0 plus two rounds: one without ChatGPT, two with all four, and two with just Claude and Gemini (drawing manga) (2026-12-23).
 - Participants can read files on your PC and may run commands. Only things like same-round answers are hidden from them; this does not protect the rest of your PC.
 
 License: [Apache 2.0](LICENSE)
@@ -124,9 +144,19 @@ python kuchigenka.py question.md --rounds 2
 
 把问题写在 `question.md` 里。如需指定参与者：`--only claude gemini`。ChatGPT 的推理强度默认为 `high`（可用 `--chatgpt-effort` 更改）。
 
+**让它们画画时**
+
+画好的图会留在工作文件夹里，下一轮会把文件路径告诉所有参与者（Qwen 无法打开本地文件，所以看不到图）。画图比较花时间，建议把时限延长到 `--timeout 1200` 左右。
+
+Claude 画的是 SVG，直接是看不到的。想让 Claude 自己或其他 AI 检查这张图，用 `ffmpeg` 转成 PNG 即可（需要带 librsvg、能读取 SVG 的 `ffmpeg`）。如果装有 `ffmpeg`，Claude 会自己转换、查看并修改后再作答。
+
+```bash
+ffmpeg -i manga.svg manga.png
+```
+
 **注意**
 
-- 目前只在一台 Linux 电脑上运行过。只完整跑通过三次争论，每次都是第 0 轮加两轮：一次没有 ChatGPT，两次四者全部参加（2026-12-23）。
+- 目前只在一台 Linux 电脑上运行过。只完整跑通过五次争论，每次都是第 0 轮加两轮：一次没有 ChatGPT，两次四者全部参加，两次只有 Claude 和 Gemini（画漫画）（2026-12-23）。
 - 参与者可以读取你电脑上的文件，也可能执行命令。被隐藏的只有同一轮的答案等内容，这并不能保护电脑的其他部分。
 
 许可证：[Apache 2.0](LICENSE)

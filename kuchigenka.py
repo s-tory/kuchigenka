@@ -15,7 +15,8 @@ Python dependencies: standard library only. Isolating Claude needs bubblewrap (`
   qwen: llama.cpp server (OpenAI-compatible API). Make -c large enough for AGENTS.md plus all answers
 
 Each participant's working directory stays next to the log (kuchigenka-<timestamp>/<round>/<name>/),
-along with anything they drew there.
+along with anything they drew there. Claude draws SVG; to let Claude or another AI look at it, convert it
+to PNG with ffmpeg (`ffmpeg -i name.svg name.png`, needs a build with librsvg).
 
 Usage:
   python kuchigenka.py question.md --rounds 2
@@ -34,7 +35,7 @@ import shutil
 import subprocess
 import urllib.request
 
-TIMEOUT = 600  # seconds; never wait longer than this for one reply
+TIMEOUT = 600  # seconds; never wait longer than this for one reply (--timeout changes it)
 NAMES = ["claude", "gemini", "chatgpt", "qwen"]
 
 
@@ -79,6 +80,12 @@ def ask_claude(prompt, cwd, round0):
     cmd = ["claude", "--permission-mode", "acceptEdits"]
     for r in range(int(me.parent.name)):
         cmd += ["--add-dir", str(work / str(r))]
+    if shutil.which("ffmpeg"):
+        # Claude can only draw SVG and cannot see it without converting it. Allow that one command
+        cmd += ["--allowedTools", "Bash(ffmpeg -i *.svg *.png)", "--append-system-prompt",
+                "To look at an SVG, run exactly `ffmpeg -i name.svg name.png` (nothing else is allowed, "
+                "no other options; use a new PNG name each time), then open the PNG with Read. "
+                "If you draw something, look at it this way and fix what is broken before you answer."]
     return run_cli(box + cmd + ["-p"], prompt, cwd)
 
 
@@ -159,6 +166,7 @@ ROUND_N = HEAD + """
 - On the first line write exactly one word, KEEP or CHANGE, in English whatever the language of the question.
 - If CHANGE, say whose point, and which one, changed your mind. Do not change without a reason.
 - If KEEP, say specifically where you disagree with the other answers.
+- If an answer lists attachments, open the files and look at them before you judge that answer.
 - End with a section "## Still disagreed" as a bullet list. If there is nothing, write "None".
 """
 
@@ -168,11 +176,12 @@ NO_REPLY = "(no reply"
 def stance_of(text):
     if text.startswith(NO_REPLY):
         return "no reply"
-    for line in text.splitlines():
-        s = line.strip().lstrip("#*").strip().upper()
-        if s:
-            return next((w for w in ("KEEP", "CHANGE") if s.startswith(w)), "unknown")
-    return "unknown"
+    lines = [s for s in (l.strip().strip("#*").strip().upper() for l in text.splitlines()) if s]
+    for w in ("KEEP", "CHANGE"):
+        if lines and lines[0].startswith(w):
+            return w
+    # Gemini sometimes narrates its progress first (2026-12-23); then take the first bare KEEP or CHANGE
+    return next((s for s in lines if s in ("KEEP", "CHANGE")), "unknown")
 
 
 # ---- Running the debate ---------------------------------------------------
@@ -204,8 +213,10 @@ def main():
     p.add_argument("--qwen-url", default="http://127.0.0.1:8080/v1/chat/completions")
     p.add_argument("--qwen-model", default="qwen")
     p.add_argument("--only", nargs="+", choices=NAMES, help="limit participants (e.g. --only claude qwen)")
+    p.add_argument("--timeout", type=int, default=TIMEOUT, help="seconds to wait for one reply (default: 600)")
     p.add_argument("--out", help="log file (default: kuchigenka-<timestamp>.md)")
     a = p.parse_args()
+    globals()["TIMEOUT"] = a.timeout
     if (not a.only or "claude" in a.only) and not shutil.which("bwrap"):  # never run unisolated silently
         p.error("bwrap not found. Install it with: sudo apt install bubblewrap")
 
@@ -252,7 +263,9 @@ def main():
 
     stances = {n: [] for n in agents}
     for r in range(1, a.rounds + 1):
-        previous = "\n".join(f"## {n}\n\n{answers[n]}\n" for n in agents)
+        # absolute paths, because everyone runs in their own working directory
+        previous = "\n".join(f"## {n}\n\n{answers[n]}\n" + attachments((work / str(r - 1)).resolve(), n)
+                             for n in agents)
         answers = ask_all(agents, {n: fill(ROUND_N, n, previous=previous) for n in agents},
                           work / str(r))
         log.write(f"\n# Round {r}\n")
