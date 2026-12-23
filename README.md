@@ -20,6 +20,7 @@
 
 - [4人のくちげんか「AIロボの『DNA』ってなんだと思う？」](https://claude.ai/artifact/9tedoUGmkmtKb7VoqeCEN3)（0周目＋2周の全文。クロ＝Claude、ジェム＝Gemini、チャッピー＝ChatGPT、クエ＝Qwen）
 - [4人のくちげんか「AIロボとAIロボが出会って結婚する、って何？」](https://claude.ai/artifact/HEvRDpixH69Uri2LLkvrCC)（0周目＋2周の全文）
+- [2人の漫画対決「漫画でいちばん大事なのは絵か、話か」](https://claude.ai/artifact/8RiUcUXunaGRWZcyxhTSkX)（Claude と Gemini が漫画で答えた6本と、言い分の全文）
 
 **参加者**
 
@@ -73,6 +74,7 @@ Answers from the same round are hidden from the other participants. Every prompt
 
 - [a four-way squabble, "What do you think an AI robot's 'DNA' is?"](https://claude.ai/artifact/9tedoUGmkmtKb7VoqeCEN3) (full transcript of round 0 plus two rounds; sorry, it's in Japanese; クロ = Claude, ジェム = Gemini, チャッピー = ChatGPT, クエ = Qwen)
 - [a four-way squabble, "Two AI robots meet and get married: what does that even mean?"](https://claude.ai/artifact/HEvRDpixH69Uri2LLkvrCC) (full transcript of round 0 plus two rounds; also in Japanese)
+- [a two-way manga battle, "What matters most in manga: the art or the story?"](https://claude.ai/artifact/8RiUcUXunaGRWZcyxhTSkX) (six manga drawn by Claude and Gemini, plus everything they said; also in Japanese)
 
 **Participants**
 
@@ -126,6 +128,7 @@ License: [Apache 2.0](LICENSE)
 
 - [四方斗嘴：“你觉得 AI 机器人的‘DNA’是什么？”](https://claude.ai/artifact/9tedoUGmkmtKb7VoqeCEN3)（第 0 轮加两轮的全文；抱歉，只有日文；クロ＝Claude，ジェム＝Gemini，チャッピー＝ChatGPT，クエ＝Qwen）
 - [四方斗嘴：“AI 机器人和 AI 机器人相遇并结婚，这是什么？”](https://claude.ai/artifact/HEvRDpixH69Uri2LLkvrCC)（第 0 轮加两轮的全文；同样只有日文）
+- [双人漫画对决：“漫画里最重要的是画，还是故事？”](https://claude.ai/artifact/8RiUcUXunaGRWZcyxhTSkX)（Claude 和 Gemini 用漫画作答的六部作品，以及各自说法的全文；同样只有日文）
 
 **参与者**
 
