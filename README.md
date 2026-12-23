@@ -4,7 +4,7 @@
 
 ## 日本語
 
-複数の AI に同じ問いを渡し、ああでもないこうでもないと言い合わせる道具。最後に全部読んで判断するのは人間。
+複数の AI にひとつの議題を投げかけ、ああでもないこうでもないと議論させるアプリ。時間泥棒。
 
 目標は、AI たちが議論しながら要件定義→基本設計→詳細設計→実装まで進められる環境。今あるのは、議論を回すスクリプト `kuchigenka.py` だけ。
 
@@ -47,7 +47,7 @@ python kuchigenka.py question.md --rounds 2
 
 ## English
 
-A tool that gives several AIs the same question and lets them argue it out. A human reads everything at the end and makes the call.
+An app that throws one topic at several AIs and lets them argue it back and forth. A time thief.
 
 The goal is an environment where AIs can debate their way from requirements through basic design and detailed design to implementation. All that exists today is `kuchigenka.py`, the script that runs the debate.
 
@@ -90,7 +90,7 @@ License: [Apache 2.0](LICENSE)
 
 ## 中文
 
-把同一个问题交给多个 AI，让它们互相争论的工具。最后由人读完全部内容并作出判断。
+把一个议题抛给多个 AI，让它们你一言我一语争论不休的应用。时间小偷。
 
 目标是打造一个环境，让 AI 们通过争论，从需求定义、概要设计、详细设计一直推进到实现。目前只有负责运行争论的脚本 `kuchigenka.py`。
 
