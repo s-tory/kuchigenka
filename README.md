@@ -16,7 +16,7 @@
 
 同じ周の答えは互いに見せない。全員のプロンプトの冒頭には、毎周 [AGENTS.md](AGENTS.md) の全文が入る。
 
-**例**：[初くちげんか「AIロボの『DNA』ってなんだと思う？」](https://claude.ai/artifact/LkWv7goroZhHEzhb8ctFVD)（0周目＋2周の全文）
+**例**：[4人のくちげんか「AIロボの『DNA』ってなんだと思う？」](https://claude.ai/artifact/9tedoUGmkmtKb7VoqeCEN3)（0周目＋2周の全文）
 
 **参加者**
 
@@ -56,7 +56,7 @@ The goal is an environment where AIs can debate their way from requirements thro
 
 Answers from the same round are hidden from the other participants. Every prompt, in every round, starts with the full text of [AGENTS.md](AGENTS.md). AGENTS.md and the built-in prompts are in Japanese.
 
-**Example**: [the first squabble, "What do you think an AI robot's 'DNA' is?"](https://claude.ai/artifact/LkWv7goroZhHEzhb8ctFVD) (full transcript of round 0 plus two rounds; sorry, it's in Japanese)
+**Example**: [a four-way squabble, "What do you think an AI robot's 'DNA' is?"](https://claude.ai/artifact/9tedoUGmkmtKb7VoqeCEN3) (full transcript of round 0 plus two rounds; sorry, it's in Japanese)
 
 **Participants**
 
@@ -96,7 +96,7 @@ License: [Apache 2.0](LICENSE)
 
 同一轮的答案互相不可见。每一轮中，每个参与者的提示词开头都会放入 [AGENTS.md](AGENTS.md) 全文。AGENTS.md 和内置提示词均为日文。
 
-**示例**：[第一次斗嘴：“你觉得 AI 机器人的‘DNA’是什么？”](https://claude.ai/artifact/LkWv7goroZhHEzhb8ctFVD)（第 0 轮加两轮的全文；抱歉，只有日文）
+**示例**：[四方斗嘴：“你觉得 AI 机器人的‘DNA’是什么？”](https://claude.ai/artifact/9tedoUGmkmtKb7VoqeCEN3)（第 0 轮加两轮的全文；抱歉，只有日文）
 
 **参与者**
 
