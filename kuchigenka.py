@@ -6,9 +6,10 @@
 1周目からは、全員が「前の周の全員の答え」を読んで、維持か変更かを書く。
 同じ周の中ではお互いを見ない（同時に書く）。後から書く人ほど引っぱられる、を避けるため。
 
-依存は標準ライブラリだけ。
+Python の依存は標準ライブラリだけ。クロの隔離に bubblewrap（`bwrap`）が要る。
   クロ: Claude Code CLI（`claude -p`）にログイン済み
-  ジェム: Gemini CLI（`gemini -p`）にログイン済み
+  ジェム: Antigravity CLI（`agy -p`）にログイン済み。個人アカウントの Gemini CLI は
+          2026-06-18 で終わり、こちらに移った（gemini-cli の README、2026-12-23 に確認）
   クエ: llama.cpp の server（OpenAI 互換 API）。AGENTS.md を渡すなら -c を十分大きく
 
 各自の作業場所はログの横に残る（kuchigenka-日時/周/名前/）。描いた絵もそこに残る。
@@ -23,6 +24,7 @@ import hashlib
 import json
 import pathlib
 import re
+import shutil
 import subprocess
 import urllib.request
 
@@ -32,7 +34,7 @@ TIMEOUT = 600  # 秒。1回の返事をこれ以上待たない
 # ---- 参加者 ---------------------------------------------------------------
 
 def run_cli(cmd, prompt, cwd):
-    # 周ごと・人ごとの空の作業場所で走らせる。リポジトリには触らせないが、
+    # 周ごと・人ごとの空の作業場所で走らせる。
     # 描いた絵や書いたファイルは消さずに残す（ジェムがかわいそうなので）
     r = subprocess.run(cmd + [prompt], cwd=cwd, capture_output=True,
                        text=True, timeout=TIMEOUT)
@@ -41,12 +43,40 @@ def run_cli(cmd, prompt, cwd):
     return r.stdout.strip()
 
 
-def ask_kuro(prompt, cwd):
-    return run_cli(["claude", "-p"], prompt, cwd)
+# 同じ周のほかの人の作業場所、手で訊いた答え（0周目だけ）、相手の CLI が
+# ホームに残す会話の記録を、読めなくする。前の周の分は読める。
+# 隠すのはこれだけで、PC のほかの場所を守る仕組みではない
+HOME = pathlib.Path.home()
+KURO_HOME = [HOME / ".claude", HOME / ".config/Claude"]
+JEMU_HOME = [HOME / ".gemini"]
 
 
-def ask_jemu(prompt, cwd):
-    return run_cli(["gemini", "-p"], prompt, cwd)
+def hidden(cwd, round0, others_home):
+    dirs = [d for d in cwd.parent.iterdir() if d.name != cwd.name] + others_home
+    if cwd.parent.name == "0":
+        dirs.append(pathlib.Path(round0))
+    return [str(d.resolve()) for d in dirs if d.is_dir()]
+
+
+def ask_kuro(prompt, cwd, round0):
+    box = ["bwrap", "--die-with-parent", "--dev-bind", "/", "/"]
+    for d in hidden(cwd, round0, JEMU_HOME):
+        box += ["--tmpfs", d]  # 空のフォルダに見せる
+    return run_cli(box + ["claude", "-p"], prompt, cwd)
+
+
+def ask_jemu(prompt, cwd, round0):
+    # bwrap で包むと agy が自分のサンドボックスを作れず、コマンドが全部拒否されて
+    # 返事が空になる（1.6.2、2026-12-23）。agy 自身の拒否ルールで隠す
+    deny = [f"read_file({d})" for d in hidden(cwd, round0, KURO_HOME)]
+    out = run_cli(["agy", "--mode", "auto", "--output-format", "json",
+                   "--settings", json.dumps({"permissions": {"deny": deny}}, ensure_ascii=False),
+                   "--add-dir", str(cwd.resolve()), "-p"], prompt, cwd)
+    r = json.loads(out)
+    text = r.get("response", "").strip()
+    if r.get("status") != "SUCCESS" or not text:  # 空の返事を「答えた」に数えない
+        raise RuntimeError(f"status {r.get('status')}: {r.get('error') or '返事が空'}")
+    return text
 
 
 def ask_kue(prompt, url, model):  # HTTP なのでファイルは作らない
@@ -64,8 +94,8 @@ def ask_kue(prompt, url, model):  # HTTP なのでファイルは作らない
 
 def make_agents(a):
     agents = {
-        "クロ": lambda p, d: ask_kuro(p, d),
-        "ジェム": lambda p, d: ask_jemu(p, d),
+        "クロ": lambda p, d: ask_kuro(p, d, a.round0),
+        "ジェム": lambda p, d: ask_jemu(p, d, a.round0),
         "クエ": lambda p, d: ask_kue(p, a.kue_url, a.kue_model),
     }
     if a.only:
@@ -138,6 +168,8 @@ def main():
     p.add_argument("--only", nargs="*", help="参加者を絞る（例: --only クロ クエ）")
     p.add_argument("--out", help="ログの書き出し先（既定: kuchigenka-日時.md）")
     a = p.parse_args()
+    if (not a.only or "クロ" in a.only) and not shutil.which("bwrap"):  # 黙って隔離なしで走らない
+        p.error("bwrap が無い。sudo apt install bubblewrap で入れる")
 
     agents = make_agents(a)
     names = "・".join(agents)
