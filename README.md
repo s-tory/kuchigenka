@@ -43,7 +43,7 @@ AI でも起きる。「ヒントは無視しろ」と指示するような簡�
 
 `llama-server` の `-c`（文脈の長さ）が小さいと、AGENTS.md の全文と、問いや全員の答えが入りきらない。Qwen だけでなく、これから対応する予定のほかのローカル AI でも同じ。AGENTS.md だけで約4,300トークンあり（Qwen4 で数えた、2026-12-23）、1周目からはそこに前の周の全員の答えが加わる。
 
-入りきらないと `llama-server` はエラーを返し、その周はログに `(no reply: …)` と残る。入っても、返事を書く分が足りなければ途中で切れ、これはログに印が付かない（どちらも `llama-server` のソースとスクリプトを読んで確かめた。起こして試してはいない）。4人の議論は `-c 32768 -np 1` で通った。最低いくつ要るかは測っていない。
+入りきらないと `llama-server` はエラーを返し、その周はログに `(no reply: …)` と残る。入っても、返事を書く分が足りなければ途中で切れ、返事の末尾に `(cut off: …)` と付く（`llama-server` の挙動はソースを読んで確かめた。本物で起こして試してはいない）。4人の議論は `-c 32768 -np 1` で通った。最低いくつ要るかは測っていない。
 
 **使い方**
 
@@ -111,7 +111,7 @@ Some anchors remain. From round 1 on, everyone reads the previous round's answer
 
 If `llama-server` runs with a small `-c` (context size), the full text of AGENTS.md plus the question and everyone's answers will not fit. This applies to Qwen and to the other local AIs we plan to support. AGENTS.md alone is about 4,300 tokens (counted with Qwen4, 2026-12-23), and from round 1 on, everyone's answers from the previous round are added to it.
 
-If the prompt does not fit, `llama-server` returns an error and the log shows `(no reply: …)` for that round. If it fits but leaves too little room for the reply, the reply is cut off, and nothing in the log marks it (both from reading the `llama-server` source and the script, not from triggering them). Four-way debates have worked with `-c 32768 -np 1`. The minimum has not been measured.
+If the prompt does not fit, `llama-server` returns an error and the log shows `(no reply: …)` for that round. If it fits but leaves too little room for the reply, the reply is cut off and ends with `(cut off: …)` (the `llama-server` behavior is from reading its source, not from triggering it on a real server). Four-way debates have worked with `-c 32768 -np 1`. The minimum has not been measured.
 
 **Usage**
 
@@ -179,7 +179,7 @@ AI 也会这样。有研究报告说，像“请忽略提示”这样的简单�
 
 如果 `llama-server` 的 `-c`（上下文长度）太小，就放不下 AGENTS.md 全文以及问题和所有人的答案。不仅是 Qwen，今后计划支持的其他本地 AI 也一样。仅 AGENTS.md 就约有 4,300 个 token（用 Qwen4 计数，2026-12-23），从第 1 轮起还要加上上一轮所有人的答案。
 
-如果放不下，`llama-server` 会返回错误，日志中该轮会记为 `(no reply: …)`。即使放得下，如果留给回答的空间不够，回答也会中途被截断，而日志中不会有任何标记（两者都是阅读 `llama-server` 源码和脚本得出的，没有实际触发过）。四方争论在 `-c 32768 -np 1` 下跑通过。最少需要多少，尚未测量。
+如果放不下，`llama-server` 会返回错误，日志中该轮会记为 `(no reply: …)`。即使放得下，如果留给回答的空间不够，回答也会中途被截断，并在末尾标上 `(cut off: …)`（`llama-server` 的行为是阅读其源码得出的，没有在真实服务器上触发过）。四方争论在 `-c 32768 -np 1` 下跑通过。最少需要多少，尚未测量。
 
 **用法**
 

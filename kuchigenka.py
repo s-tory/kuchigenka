@@ -126,9 +126,13 @@ def ask_qwen(prompt, url, model):  # over HTTP, so it creates no files
     }).encode()
     req = urllib.request.Request(url, body, {"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
-        text = json.load(r)["choices"][0]["message"]["content"]
+        choice = json.load(r)["choices"][0]
+    text = choice["message"]["content"] or ""
     # Drop the thinking part if it comes back mixed into the text
-    return re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()
+    text = re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()
+    if choice.get("finish_reason") == "length":  # ran out of context; do not pass it off as a whole answer
+        text += "\n\n(cut off: the server ran out of room for the reply; try a larger -c)"
+    return text.strip()
 
 
 def make_agents(a):
