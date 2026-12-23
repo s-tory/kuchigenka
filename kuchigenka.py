@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""kuchigenka.py — make Claude, Gemini, ChatGPT and Qwen argue in one room.
+"""kuchigenka.py — make Claude, Gemini, ChatGPT and one local AI argue in one room.
 
 Round 0 (independent answers) is meant to be done by hand. If round0/<name>.md exists it is used;
 otherwise the participant is asked on the spot, independently (other answers are not shown).
@@ -12,7 +12,8 @@ Python dependencies: standard library only. Isolating Claude needs bubblewrap (`
   gemini: Antigravity CLI (`agy -p`), logged in. Gemini CLI for personal accounts ended on
         2026-06-18 and moved here (gemini-cli README, checked 2026-12-23)
   chatgpt: Codex CLI (`codex exec`), logged in with ChatGPT (worked on the free plan, 2026-12-23)
-  qwen: llama.cpp server (OpenAI-compatible API). Make -c large enough for AGENTS.md plus all answers
+  local (one, optional): any GGUF model that llama.cpp's `llama-server` can run. Name its Hugging Face
+        repository with --local; llama-server downloads it if it is not on this PC yet
 
 Each participant's working directory stays next to the log (kuchigenka-<timestamp>/<round>/<name>/),
 along with anything they drew there. Claude draws SVG; to let Claude or another AI look at it, convert it
@@ -20,6 +21,7 @@ to PNG with ffmpeg (`ffmpeg -i name.svg name.png`, needs a build with librsvg).
 
 Usage:
   python kuchigenka.py question.md --rounds 2
+  python kuchigenka.py question.md --local <owner>/<repo>:<quant>
 
 Every prompt, in every round, starts with the full text of AGENTS.md (default: the one next to
 this script).
@@ -29,14 +31,20 @@ import concurrent.futures as cf
 import datetime as dt
 import hashlib
 import json
+import os
 import pathlib
 import re
+import shlex
 import shutil
+import signal
+import socket
 import subprocess
+import sys
+import time
 import urllib.request
 
 TIMEOUT = 600  # seconds; never wait longer than this for one reply (--timeout changes it)
-NAMES = ["claude", "gemini", "chatgpt", "qwen"]
+NAMES = ["claude", "gemini", "chatgpt"]  # plus at most one local AI (--local)
 
 
 # ---- Participants ---------------------------------------------------------
@@ -118,13 +126,73 @@ def ask_chatgpt(prompt, cwd, round0, effort):
     return text
 
 
-def ask_qwen(prompt, url, model):  # over HTTP, so it creates no files
-    body = json.dumps({
-        "model": model,
-        "messages": [{"role": "user", "content": prompt}],
-        "temperature": 0.7,
-    }).encode()
-    req = urllib.request.Request(url, body, {"Content-Type": "application/json"})
+def parse_local(spec):
+    """--local takes a Hugging Face repository, a GGUF file, or the URL of a running llama-server.
+    Returns (kind, value, participant name)."""
+    if pathlib.Path(spec).expanduser().is_file():
+        path = pathlib.Path(spec).expanduser().resolve()
+        return "file", str(path), short_name(path.name)
+    if spec.endswith(".gguf"):  # otherwise models/x.gguf would pass for a repository name
+        raise ValueError("no such file")
+    m = re.fullmatch(r"(?:(?:https?://)?(?:www\.)?(?:huggingface\.co|hf\.co)/)?([\w.-]+/[\w.-]+(?::[\w.-]+)?)/?", spec)
+    if m:
+        return "repo", m[1], short_name(m[1].split("/")[1])
+    if re.match(r"https?://(?!(www\.)?(huggingface\.co|hf\.co)(/|$))", spec):
+        url = spec.rstrip("/")
+        with urllib.request.urlopen(url + "/v1/models", timeout=10) as r:
+            return "url", url, short_name(json.load(r)["data"][0]["id"].rsplit("/", 1)[-1])
+    raise ValueError("expected a Hugging Face repository (<owner>/<repo>[:<quant>]), a .gguf file, or a server URL")
+
+
+def short_name(model):  # edama-petit-0.1-31b-a3b-gguf -> edama
+    return re.split(r"[^a-z0-9.]", model.lower().removesuffix(".gguf"))[0].strip(".") or "local"
+
+
+def start_llama(kind, value, a, log):
+    """Start llama-server on a free port and wait until the model is loaded. Returns (process, url)."""
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    cmd = [a.llama_server, "-hf" if kind == "repo" else "-m", value, "--host", "127.0.0.1", "--port", str(port),
+           "-c", "32768", "-np", "1", "--jinja", "--no-mmproj"] + shlex.split(a.local_args)
+    print(f"Starting {value} (downloads it first if it is not here yet). Progress: {log}", flush=True)
+    with log.open("w") as f:
+        # Its own process group, so that stopping it also stops whatever a wrapper script started
+        proc = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=f, stderr=f, start_new_session=True)
+    url = f"http://127.0.0.1:{port}"
+    try:
+        while True:  # no time limit: a download can take hours. Ctrl-C stops it
+            if proc.poll() is not None:
+                lines = log.read_text(errors="replace").splitlines()
+                # The first errors name the cause; the last ones only say that loading failed
+                why = "\n".join([x for x in lines if re.search(r" E |error", x)][:5] or lines[-5:])
+                raise RuntimeError(f"llama-server stopped (exit {proc.returncode}). From {log}:\n{why}")
+            try:
+                with urllib.request.urlopen(url + "/health", timeout=2):
+                    return proc, url
+            except OSError:  # not listening yet, or 503 while loading
+                time.sleep(0.5)
+    except BaseException:
+        stop_llama(proc)
+        raise
+
+
+def stop_llama(proc):
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        try:
+            os.killpg(proc.pid, sig)
+            proc.wait(20)
+            return
+        except ProcessLookupError:
+            return
+        except subprocess.TimeoutExpired:
+            pass
+
+
+def ask_local(prompt, url):  # over HTTP, so it creates no files
+    # No temperature here: the right value differs per model, so the server's setting decides
+    body = json.dumps({"messages": [{"role": "user", "content": prompt}]}).encode()
+    req = urllib.request.Request(url + "/v1/chat/completions", body, {"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
         choice = json.load(r)["choices"][0]
     text = choice["message"]["content"] or ""
@@ -135,15 +203,16 @@ def ask_qwen(prompt, url, model):  # over HTTP, so it creates no files
     return text.strip()
 
 
-def make_agents(a):
+def make_agents(a, local_name, local_url):
     agents = {
         "claude": lambda p, d: ask_claude(p, d, a.round0),
         "gemini": lambda p, d: ask_gemini(p, d, a.round0),
         "chatgpt": lambda p, d: ask_chatgpt(p, d, a.round0, a.chatgpt_effort),
-        "qwen": lambda p, d: ask_qwen(p, a.qwen_url, a.qwen_model),
     }
-    if a.only:
+    if a.only is not None:
         agents = {k: v for k, v in agents.items() if k in a.only}
+    if local_url:
+        agents[local_name] = lambda p, d: ask_local(p, local_url)
     return agents
 
 
@@ -214,18 +283,35 @@ def main():
     p.add_argument("--round0", default="round0", help="directory of round 0 answers (<name>.md)")
     p.add_argument("--rounds", type=int, default=2, help="number of rounds after round 0")
     p.add_argument("--chatgpt-effort", default="high", help="ChatGPT's reasoning effort (default: high)")
-    p.add_argument("--qwen-url", default="http://127.0.0.1:8080/v1/chat/completions")
-    p.add_argument("--qwen-model", default="qwen")
-    p.add_argument("--only", nargs="+", choices=NAMES, help="limit participants (e.g. --only claude qwen)")
+    p.add_argument("--local", metavar="MODEL", help="add one local AI: its Hugging Face repository, <owner>/<repo>[:<quant>] "
+                   "(downloaded if missing), a .gguf file, or the URL of a llama-server that is already running")
+    p.add_argument("--local-name", help="its name in the debate (default: first word of the model name)")
+    p.add_argument("--local-args", default="", metavar="ARGS",
+                   help='more llama-server options, written as --local-args="--temp 1.0"')
+    p.add_argument("--llama-server", default="llama-server", metavar="PATH", help="llama-server to start")
+    p.add_argument("--only", nargs="*", choices=NAMES,
+                   help="limit the others (e.g. --only claude gemini); the --local AI always takes part")
     p.add_argument("--timeout", type=int, default=TIMEOUT, help="seconds to wait for one reply (default: 600)")
     p.add_argument("--out", help="log file (default: kuchigenka-<timestamp>.md)")
     a = p.parse_args()
     globals()["TIMEOUT"] = a.timeout
-    if (not a.only or "claude" in a.only) and not shutil.which("bwrap"):  # never run unisolated silently
+    if (a.only is None or "claude" in a.only) and not shutil.which("bwrap"):  # never run unisolated silently
         p.error("bwrap not found. Install it with: sudo apt install bubblewrap")
 
-    agents = make_agents(a)
-    names = ", ".join(agents)
+    kind = value = local_name = None
+    if a.local:
+        try:
+            kind, value, local_name = parse_local(a.local)
+        except (ValueError, OSError, LookupError) as e:
+            p.error(f"--local {a.local}: {e}")
+        local_name = a.local_name or local_name
+        if not re.fullmatch(r"\w[\w.-]*", local_name) or local_name in NAMES:
+            p.error(f"cannot use {local_name!r} as the local AI's name; choose one with --local-name")
+        if kind != "url" and not shutil.which(a.llama_server):
+            p.error(f"{a.llama_server} not found. Install llama.cpp (https://github.com/ggml-org/llama.cpp) "
+                    "or point to it with --llama-server")
+    elif a.only == []:
+        p.error("nobody to ask")
     question = pathlib.Path(a.question).read_text()
     raw = pathlib.Path(a.agents_md).read_bytes()  # stops here if missing
     if not raw.strip():
@@ -237,11 +323,31 @@ def main():
     out = pathlib.Path(a.out or f"kuchigenka-{stamp}.md")
     work = out.with_suffix("")  # e.g. kuchigenka-20261218-164500/0/gemini/
 
+    proc, url = None, value
+    if kind in ("repo", "file"):
+        work.mkdir(parents=True, exist_ok=True)
+        signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))  # so that llama-server is stopped too
+        try:
+            proc, url = start_llama(kind, value, a, work / "llama-server.log")
+        except RuntimeError as e:
+            sys.exit(str(e))
+    try:
+        debate(a, make_agents(a, local_name, url), question, agents_md, md_note, stamp, out, work,
+               f"{local_name} = {value}" if value else None)
+    finally:
+        if proc:
+            stop_llama(proc)
+
+
+def debate(a, agents, question, agents_md, md_note, stamp, out, work, local_note):
+    names = ", ".join(agents)
+
     def attachments(rdir, n):
         files = sorted(f for f in (rdir / n).rglob("*") if f.is_file())
         return "".join(f"\nAttachment: {f}\n" for f in files)
     log = out.open("w")
-    log.write(f"# Debate log {stamp}\n\nParticipants: {names}\nAGENTS.md: {md_note}\n\n"
+    log.write(f"# Debate log {stamp}\n\nParticipants: {names}\nAGENTS.md: {md_note}\n"
+              + (f"Local AI: {local_note}\n" if local_note else "") + "\n"
               f"## Question\n\n{question}\n")
 
     def fill(tpl, me, **kw):

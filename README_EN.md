@@ -16,11 +16,9 @@ Answers from the same round are hidden from the other participants. Every prompt
 
 **Why go to all this trouble?**
 
-To prevent anchoring. Anchoring is when a number or opinion you saw first becomes an anchor and drags your later judgment toward it. In a famous experiment, people were shown a wheel of fortune landing on 10 or 65, then asked what percentage of UN member states are African. The median answer was 25% for those who saw 10 and 45% for those who saw 65, even though the wheel had nothing to do with the question ([Tversky & Kahneman, 1974](https://doi.org/10.1126/science.185.4157.1124)).
+To prevent anchoring: a number or opinion you saw first becomes an anchor and drags your later judgment toward it. In one experiment, people saw a wheel of fortune before being asked what percentage of UN member states are African. The median answer was 25% for those who saw 10 and 45% for those who saw 65 ([Tversky & Kahneman, 1974](https://doi.org/10.1126/science.185.4157.1124)).
 
-It happens to AIs too, and one study reports that simple fixes, such as telling the model to ignore the hint, were not enough ([Lou & Sun, 2024](https://arxiv.org/abs/2412.06593)). If the AIs spoke in turn, the first answer could anchor everyone after it. So we don't just ask them not to be swayed; we hide the answers from the same round. Everyone first answers alone, reads the others only after that, and writes at the same time in every round.
-
-Some anchors remain. From round 1 on, everyone reads the previous round's answers and can be pulled by them. AGENTS.md, which everyone reads, can be a shared anchor as well. How much this procedure reduces anchoring has not been measured.
+It happens to AIs too, and one study reports that simple fixes, such as telling the model to ignore the hint, were not enough ([Lou & Sun, 2024](https://arxiv.org/abs/2412.06593)). So we don't just ask them not to be swayed; we hide the answers from the same round. The previous round's answers and AGENTS.md can still pull them. How much this reduces anchoring has not been measured.
 
 **Examples**
 
@@ -35,13 +33,23 @@ Some anchors remain. From round 1 on, everyone reads the previous round's answer
 | `claude` | Claude Code CLI (`claude`), logged in, and `bwrap` |
 | `gemini` | Antigravity CLI (`agy`), logged in |
 | `chatgpt` | Codex CLI (`codex`), logged in |
-| `qwen` | `llama-server` from llama.cpp at `127.0.0.1:8080` |
+| a local AI (optional, one only) | `llama-server` from llama.cpp, and a GGUF model it can run |
 
-**Context size for local AIs**
+**Local AI**
 
-If `llama-server` runs with a small `-c` (context size), the full text of AGENTS.md plus the question and everyone's answers will not fit. This applies to Qwen and to the other local AIs we plan to support. AGENTS.md alone is about 4,300 tokens (counted with Qwen4, 2026-12-23), and from round 1 on, everyone's answers from the previous round are added to it.
+You can add any one local AI. The only dependency is `llama-server` from [llama.cpp](https://github.com/ggml-org/llama.cpp).
 
-If the prompt does not fit, `llama-server` returns an error and the log shows `(no reply: …)` for that round. If it fits but leaves too little room for the reply, the reply is cut off and ends with `(cut off: …)` (the `llama-server` behavior is from reading its source, not from triggering it on a real server). Four-way debates have worked with `-c 32768 -np 1`. The minimum has not been measured.
+1. Get `llama-server`. If you build it yourself, install `libssl-dev` first (on Ubuntu; without it, the result cannot download models).
+2. On [Hugging Face](https://huggingface.co/models?library=gguf), pick a repository that has GGUF files, in a size that fits in your PC's memory.
+3. Run the script with `--local <owner>/<repo>:<quantization>`. If the model is not on your PC yet, it is downloaded without asking (17.8 GB for the example below).
+
+```bash
+python kuchigenka.py question.md --local third-intelligence/edama-petit-0.1-31b-a3b-gguf:Q4_0 --local-args="--temp 1.0 --top-p 0.95 --top-k 20"
+```
+
+`--local` also takes a `.gguf` file on your PC, or the URL of a running `llama-server`. If `llama-server` is not on your PATH, pass its location with `--llama-server`.
+
+If the log shows `(cut off: …)` or `(no reply: … 400 …)`, the context size may be too small. Raise it, for example with `--local-args="-c 65536"` (the default is 32768).
 
 **Usage**
 
@@ -49,20 +57,15 @@ If the prompt does not fit, `llama-server` returns an error and the log shows `(
 python kuchigenka.py question.md --rounds 2
 ```
 
-Write your question in `question.md`. To pick participants: `--only claude gemini`. ChatGPT's reasoning effort defaults to `high` (change it with `--chatgpt-effort`).
+Write your question in `question.md`. By default the three are `claude`, `gemini` and `chatgpt`. To pick among them: `--only claude gemini`. To add a local AI: `--local`. ChatGPT's reasoning effort defaults to `high` (change it with `--chatgpt-effort`).
 
 **When you ask for drawings**
 
-Drawings stay in the working directories, and everyone gets their file paths in the next round (Qwen cannot open local files, so it cannot see them). Drawing takes time, so raise the limit to something like `--timeout 1200`.
-
-Claude draws in SVG, which it cannot see as is. To let Claude or another AI check the drawing, convert it to PNG with `ffmpeg` (it needs a build with librsvg, which reads SVG). If `ffmpeg` is installed, Claude converts its own drawings, looks at them and fixes them before answering.
-
-```bash
-ffmpeg -i manga.svg manga.png
-```
+Drawings stay in the working directories, and everyone gets their file paths in the next round (the local AI cannot see them). Drawing takes time, so raise the limit to something like `--timeout 1200`. Claude draws in SVG; if you have an `ffmpeg` build with librsvg, it converts its own drawings to PNG and checks them before answering.
 
 **Caveats**
 
+- `--local`, where the script starts `llama-server`, has only been run once with a real model: a small one (`unsloth/Qwen3.5-4B-GGUF:Q4_K_M`) on its own, from download through round 0 plus two rounds. It has not been tried together with the other participants (2026-12-24).
 - It has only been run on one Linux PC. Only five debates have been completed, each round 0 plus two rounds: one without ChatGPT, two with all four, and two with just Claude and Gemini (drawing manga) (2026-12-23).
 - Participants can read files on your PC and may run commands. Only things like same-round answers are hidden from them; this does not protect the rest of your PC.
 
