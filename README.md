@@ -24,6 +24,7 @@
 |---|---|---|
 | クロ | Claude | Claude Code CLI（`claude`）にログイン、`bwrap` |
 | ジェム | Gemini | Antigravity CLI（`agy`）にログイン |
+| チャッピー | ChatGPT | Codex CLI（`codex`）にログイン |
 | クエ | Qwen | llama.cpp の `llama-server`（`127.0.0.1:8080`） |
 
 **使い方**
@@ -36,7 +37,7 @@ python kuchigenka.py question.md --rounds 2
 
 **注意**
 
-- Linux の PC 1台でしか動かしていない。3人同時の議論は、0周目＋2周を1回通しただけ（2026-12-23）。
+- Linux の PC 1台でしか動かしていない。0周目＋2周の議論を、チャッピー抜きの3人で1回、4人で1回通しただけ（2026-12-23）。
 - 参加者は手元の PC でファイルを読み、コマンドも実行しうる。隠しているのは同じ周の答えなどだけで、PC 全体を守る仕組みではない。
 
 ライセンス：[Apache 2.0](LICENSE)
@@ -63,6 +64,7 @@ Answers from the same round are hidden from the other participants. Every prompt
 |---|---|---|
 | クロ (Kuro) | Claude | Claude Code CLI (`claude`), logged in, and `bwrap` |
 | ジェム (Jemu) | Gemini | Antigravity CLI (`agy`), logged in |
+| チャッピー (Chappy) | ChatGPT | Codex CLI (`codex`), logged in |
 | クエ (Kue) | Qwen | `llama-server` from llama.cpp at `127.0.0.1:8080` |
 
 **Usage**
@@ -75,7 +77,7 @@ Write your question in `question.md`. To pick participants, use their Japanese n
 
 **Caveats**
 
-- It has only been run on one Linux PC. A debate with all three at once has been completed only once: round 0 plus two rounds (2026-12-23).
+- It has only been run on one Linux PC. Only two debates have been completed, each round 0 plus two rounds: one without Chappy and one with all four (2026-12-23).
 - Participants can read files on your PC and may run commands. Only things like same-round answers are hidden from them; this does not protect the rest of your PC.
 
 License: [Apache 2.0](LICENSE)
@@ -102,6 +104,7 @@ License: [Apache 2.0](LICENSE)
 |---|---|---|
 | クロ（Kuro） | Claude | 已登录的 Claude Code CLI（`claude`），以及 `bwrap` |
 | ジェム（Jemu） | Gemini | 已登录的 Antigravity CLI（`agy`） |
+| チャッピー（Chappy） | ChatGPT | 已登录的 Codex CLI（`codex`） |
 | クエ（Kue） | Qwen | llama.cpp 的 `llama-server`（`127.0.0.1:8080`） |
 
 **用法**
@@ -114,7 +117,7 @@ python kuchigenka.py question.md --rounds 2
 
 **注意**
 
-- 目前只在一台 Linux 电脑上运行过。三者同时参加的争论只完整跑通过一次：第 0 轮加两轮（2026-12-23）。
+- 目前只在一台 Linux 电脑上运行过。只完整跑通过两次争论，每次都是第 0 轮加两轮：一次没有チャッピー，一次四者全部参加（2026-12-23）。
 - 参与者可以读取你电脑上的文件，也可能执行命令。被隐藏的只有同一轮的答案等内容，这并不能保护电脑的其他部分。
 
 许可证：[Apache 2.0](LICENSE)

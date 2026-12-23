@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""kuchigenka.py — クロ・ジェム・クエを一つの部屋で議論させる。
+"""kuchigenka.py — クロ・ジェム・チャッピー・クエを一つの部屋で議論させる。
 
 0周目（独立回答）は人が手でやる前提。round0/<名前>.md があればそれを使い、
 無ければその場で独立に訊く（ほかの答えは見せない）。
@@ -10,6 +10,7 @@ Python の依存は標準ライブラリだけ。クロの隔離に bubblewrap�
   クロ: Claude Code CLI（`claude -p`）にログイン済み
   ジェム: Antigravity CLI（`agy -p`）にログイン済み。個人アカウントの Gemini CLI は
           2026-06-18 で終わり、こちらに移った（gemini-cli の README、2026-12-23 に確認）
+  チャッピー: Codex CLI（`codex exec`）に ChatGPT でログイン済み（無料プランで動いた、2026-12-23）
   クエ: llama.cpp の server（OpenAI 互換 API）。AGENTS.md と全員の答えが入るよう -c を十分大きく
 
 各自の作業場所はログの横に残る（kuchigenka-日時/周/名前/）。描いた絵もそこに残る。
@@ -38,7 +39,7 @@ TIMEOUT = 600  # 秒。1回の返事をこれ以上待たない
 def run_cli(cmd, prompt, cwd):
     # 周ごと・人ごとの空の作業場所で走らせる。
     # 描いた絵や書いたファイルは消さずに残す（ジェムがかわいそうなので）
-    r = subprocess.run(cmd + [prompt], cwd=cwd, capture_output=True,
+    r = subprocess.run(cmd + [prompt], cwd=cwd, stdin=subprocess.DEVNULL, capture_output=True,
                        text=True, timeout=TIMEOUT)
     if r.returncode != 0:
         raise RuntimeError(f"exit {r.returncode}: {r.stderr.strip()[-500:]}")
@@ -49,12 +50,14 @@ def run_cli(cmd, prompt, cwd):
 # ホームに残す会話の記録を、読めなくする。前の周の分は読める。
 # 隠すのはこれだけで、PC のほかの場所を守る仕組みではない
 HOME = pathlib.Path.home()
-KURO_HOME = [HOME / ".claude", HOME / ".config/Claude"]
-JEMU_HOME = [HOME / ".gemini"]
+HOMES = {"クロ": [HOME / ".claude", HOME / ".config/Claude"],
+         "ジェム": [HOME / ".gemini"],
+         "チャッピー": [HOME / ".codex"]}
 
 
-def hidden(cwd, round0, others_home):
-    dirs = [d for d in cwd.parent.iterdir() if d.name != cwd.name] + others_home
+def hidden(cwd, round0):
+    dirs = [d for d in cwd.parent.iterdir() if d.name != cwd.name]
+    dirs += [d for n, ds in HOMES.items() if n != cwd.name for d in ds]
     if cwd.parent.name == "0":
         dirs.append(pathlib.Path(round0))
     return [str(d.resolve()) for d in dirs if d.is_dir()]
@@ -64,7 +67,7 @@ def ask_kuro(prompt, cwd, round0):
     me = cwd.resolve()
     work = me.parent.parent
     box = ["bwrap", "--die-with-parent", "--dev-bind", "/", "/", "--ro-bind", str(work), str(work)]
-    for d in hidden(cwd, round0, JEMU_HOME):
+    for d in hidden(cwd, round0):
         box += ["--tmpfs", d]  # 空のフォルダに見せる
     box += ["--bind", str(me), str(me), "--chdir", str(me)]  # 議論のフォルダの中で書けるのは自分の所だけ
     # claude -p は既定だと、自分の作業場所にも書けず、前の周の分も読めない
@@ -77,7 +80,7 @@ def ask_kuro(prompt, cwd, round0):
 def ask_jemu(prompt, cwd, round0):
     # bwrap で包むと agy が自分のサンドボックスを作れず、コマンドが全部拒否されて
     # 返事が空になる（1.6.2、2026-12-23）。agy 自身の拒否ルールで隠す
-    deny = [f"read_file({d})" for d in hidden(cwd, round0, KURO_HOME)]
+    deny = [f"read_file({d})" for d in hidden(cwd, round0)]
     out = run_cli(["agy", "--mode", "auto", "--output-format", "json",
                    "--settings", json.dumps({"permissions": {"deny": deny}}, ensure_ascii=False),
                    "--add-dir", str(cwd.resolve()), "-p"], prompt, cwd)
@@ -85,6 +88,21 @@ def ask_jemu(prompt, cwd, round0):
     text = r.get("response", "").strip()
     if r.get("status") != "SUCCESS" or not text:  # 空の返事を「答えた」に数えない
         raise RuntimeError(f"status {r.get('status')}: {r.get('error') or '返事が空'}")
+    return text
+
+
+def ask_chappy(prompt, cwd, round0):
+    # Codex 自身のサンドボックスに、読めない場所と、書けない場所（議論のフォルダ）を渡す
+    me = cwd.resolve()
+    fs = {str(me.parent.parent): "read", str(me): "write"}
+    fs.update({d: "deny" for d in hidden(cwd, round0)})
+    table = ", ".join(f"{json.dumps(k, ensure_ascii=False)} = {json.dumps(v)}" for k, v in fs.items())
+    text = run_cli(["codex", "exec", "--skip-git-repo-check", "--effort", "medium",
+                    "-c", 'default_permissions="room"',
+                    "-c", f'permissions.room={{extends = ":workspace", filesystem = {{{table}}}}}',
+                    "--"], prompt, cwd)
+    if not text:
+        raise RuntimeError("返事が空")
     return text
 
 
@@ -105,6 +123,7 @@ def make_agents(a):
     agents = {
         "クロ": lambda p, d: ask_kuro(p, d, a.round0),
         "ジェム": lambda p, d: ask_jemu(p, d, a.round0),
+        "チャッピー": lambda p, d: ask_chappy(p, d, a.round0),
         "クエ": lambda p, d: ask_kue(p, a.kue_url, a.kue_model),
     }
     if a.only:
