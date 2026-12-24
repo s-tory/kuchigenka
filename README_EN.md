@@ -64,8 +64,8 @@ Drawings stay in the working directories, and everyone gets their file paths in 
 
 **Caveats**
 
-- `--local` has only been tried with the three models above, each on its own for round 0 plus two rounds. Automatic download has only been checked with Qwen3.5-4B. It has not been tried together with the other participants (2026-12-24).
-- It has only been tried on one Linux PC: Intel Lunar Lake (Core Ultra 7 258V) with 32 GB of memory. Only five debates have been completed, each round 0 plus two rounds: one without ChatGPT, two with all four, and two with just Claude and Gemini (drawing manga) (2026-12-23).
+- Automatic download with `--local` has only been checked with Qwen3.5-4B (2026-12-24).
+- It has only been tried on one Linux PC: Intel Lunar Lake (Core Ultra 7 258V) with 32 GB of memory (2026-12-24).
 - A local AI drains the battery extremely fast. On a laptop, we recommend plugging in.
 - Participants can read files on your PC and may run commands. Only things like same-round answers are hidden from them; this does not protect the rest of your PC.
 
