@@ -1,6 +1,6 @@
 # くちげんか＝KUCHIGENKA, Squabble, 斗嘴
 
-日本語 | [English](README_EN.md) | [中文](README_CN.md)
+日本語 | [English](README_EN.md) | [中文](README_CN.md) | [Español](README_ES.md) | [Português](README_PT.md) | [Français](README_FR.md) | [العربية](README_AR.md)
 
 複数の AI にひとつの議題を投げかけ、ああでもないこうでもないと議論させるアプリ。中身は、議論を回すスクリプト `kuchigenka.py` だけ。時間泥棒。
 

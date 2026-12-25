@@ -1,6 +1,6 @@
 # くちげんか＝KUCHIGENKA, Squabble, 斗嘴
 
-[日本語](README.md) | English | [中文](README_CN.md)
+[日本語](README.md) | English | [中文](README_CN.md) | [Español](README_ES.md) | [Português](README_PT.md) | [Français](README_FR.md) | [العربية](README_AR.md)
 
 An app that throws one topic at several AIs and lets them argue it back and forth. All there is to it is `kuchigenka.py`, the script that runs the debate. A time thief.
 

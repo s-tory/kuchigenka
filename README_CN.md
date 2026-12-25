@@ -1,6 +1,6 @@
 # くちげんか＝KUCHIGENKA, Squabble, 斗嘴
 
-[日本語](README.md) | [English](README_EN.md) | 中文
+[日本語](README.md) | [English](README_EN.md) | 中文 | [Español](README_ES.md) | [Português](README_PT.md) | [Français](README_FR.md) | [العربية](README_AR.md)
 
 把一个议题抛给多个 AI，让它们你一言我一语争论不休的应用。全部内容只有负责运行争论的脚本 `kuchigenka.py`。时间小偷。
 
