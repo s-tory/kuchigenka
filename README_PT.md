@@ -53,7 +53,7 @@ Se aparecer `(cut off: …)` ou `(no reply: … 400 …)` no log, o tamanho do c
 **Uso**
 
 ```bash
-python kuchigenka.py question.md --rounds 2
+python kuchigenka.py question.md --n-rounds 2
 ```
 
 Escreva sua pergunta em `question.md`. Por padrão, participam três: `claude`, `gemini` e `chatgpt`. Para escolher só algumas, use `--only claude gemini`; para incluir uma IA local, `--local`. O nível de raciocínio do ChatGPT é `high` por padrão (mude com `--chatgpt-effort`).

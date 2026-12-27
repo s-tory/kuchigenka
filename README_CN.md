@@ -53,7 +53,7 @@ python kuchigenka.py question.md --local unsloth/Qwen4-35B-A3B-GGUF:UD-Q3_K_XL -
 **用法**
 
 ```bash
-python kuchigenka.py question.md --rounds 2
+python kuchigenka.py question.md --n-rounds 2
 ```
 
 把问题写在 `question.md` 里。默认由 `claude`、`gemini`、`chatgpt` 三个参加。若只要其中几个，用 `--only claude gemini`；若要加入本地 AI，用 `--local`。ChatGPT 的推理强度默认为 `high`（可用 `--chatgpt-effort` 更改）。

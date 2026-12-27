@@ -53,7 +53,7 @@ If the log shows `(cut off: …)` or `(no reply: … 400 …)`, the context size
 **Usage**
 
 ```bash
-python kuchigenka.py question.md --rounds 2
+python kuchigenka.py question.md --n-rounds 2
 ```
 
 Write your question in `question.md`. By default the three are `claude`, `gemini` and `chatgpt`. To pick among them: `--only claude gemini`. To add a local AI: `--local`. ChatGPT's reasoning effort defaults to `high` (change it with `--chatgpt-effort`).

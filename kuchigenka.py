@@ -20,7 +20,7 @@ along with anything they drew there. Claude draws SVG; to let Claude or another 
 to PNG with ffmpeg (`ffmpeg -i name.svg name.png`, needs a build with librsvg).
 
 Usage:
-  python kuchigenka.py question.md --rounds 2
+  python kuchigenka.py question.md --n-rounds 2
   python kuchigenka.py question.md --local <owner>/<repo>:<quant>
 
 Every prompt, in every round, starts with the full text of AGENTS.md (default: the one next to
@@ -284,7 +284,7 @@ def main():
     p.add_argument("--agents-md", default=pathlib.Path(__file__).resolve().parent / "AGENTS.md",
                    help="AGENTS.md given to everyone first (default: next to this script)")
     p.add_argument("--round0", default="round0", help="directory of round 0 answers (<name>.md)")
-    p.add_argument("--rounds", type=int, default=2, help="number of rounds after round 0")
+    p.add_argument("--n-rounds", type=int, default=2, help="number of rounds after round 0")
     p.add_argument("--chatgpt-effort", default="high", help="ChatGPT's reasoning effort (default: high)")
     p.add_argument("--local", metavar="MODEL", help="add one local AI: its Hugging Face repository, <owner>/<repo>[:<quant>] "
                    "(downloaded if missing), a .gguf file, or the URL of a llama-server that is already running")
@@ -382,7 +382,7 @@ def debate(a, agents, question, agents_md, md_note, stamp, out, work, local_note
     log.flush()
 
     stances = {n: [] for n in agents}
-    for r in range(1, a.rounds + 1):
+    for r in range(1, a.n_rounds + 1):
         # absolute paths, because everyone runs in their own working directory
         previous = "\n".join(f"## {n}\n\n{answers[n]}\n" + attachments((work / str(r - 1)).resolve(), n)
                              for n in agents)
@@ -398,8 +398,8 @@ def debate(a, agents, question, agents_md, md_note, stamp, out, work, local_note
 
     # Who changed their mind in which round: this is where drift toward agreement is counted
     log.write("\n# KEEP and CHANGE\n\n| Participant | " +
-              " | ".join(f"Round {r}" for r in range(1, a.rounds + 1)) + " |\n|---|" +
-              "---|" * a.rounds + "\n")
+              " | ".join(f"Round {r}" for r in range(1, a.n_rounds + 1)) + " |\n|---|" +
+              "---|" * a.n_rounds + "\n")
     for n in agents:
         log.write(f"| {n} | " + " | ".join(stances[n]) + " |\n")
     log.close()

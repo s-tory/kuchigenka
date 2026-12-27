@@ -55,7 +55,7 @@ python kuchigenka.py question.md --local unsloth/Qwen4-35B-A3B-GGUF:UD-Q3_K_XL -
 **الاستخدام**
 
 ```bash
-python kuchigenka.py question.md --rounds 2
+python kuchigenka.py question.md --n-rounds 2
 ```
 
 اكتب سؤالك في `question.md`. المشاركون افتراضيًا ثلاثة: `claude` و`gemini` و`chatgpt`. لاختيار بعضهم فقط استخدم <code dir="ltr">--only claude gemini</code>، ولإضافة ذكاء اصطناعي محلي استخدم <code dir="ltr">--local</code>. مستوى التفكير في ChatGPT هو `high` افتراضيًا (يمكن تغييره بالخيار <code dir="ltr">--chatgpt-effort</code>).

@@ -53,7 +53,7 @@ python kuchigenka.py question.md --local unsloth/Qwen4-35B-A3B-GGUF:UD-Q3_K_XL -
 **使い方**
 
 ```bash
-python kuchigenka.py question.md --rounds 2
+python kuchigenka.py question.md --n-rounds 2
 ```
 
 `question.md` に問いを書く。既定では `claude`・`gemini`・`chatgpt` の3人。絞るなら `--only claude gemini`、ローカル AI を足すなら `--local`。ChatGPT の思考レベルは既定で `high`（`--chatgpt-effort` で変える）。

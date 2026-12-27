@@ -53,7 +53,7 @@ Si en el registro aparece `(cut off: …)` o `(no reply: … 400 …)`, puede qu
 **Uso**
 
 ```bash
-python kuchigenka.py question.md --rounds 2
+python kuchigenka.py question.md --n-rounds 2
 ```
 
 Escribe tu pregunta en `question.md`. Por defecto participan tres: `claude`, `gemini` y `chatgpt`. Para elegir solo algunas, usa `--only claude gemini`; para añadir una IA local, `--local`. El nivel de razonamiento de ChatGPT es `high` por defecto (se cambia con `--chatgpt-effort`).

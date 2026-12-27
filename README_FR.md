@@ -53,7 +53,7 @@ Si le journal affiche `(cut off: …)` ou `(no reply: … 400 …)`, la taille d
 **Utilisation**
 
 ```bash
-python kuchigenka.py question.md --rounds 2
+python kuchigenka.py question.md --n-rounds 2
 ```
 
 Écrivez votre question dans `question.md`. Par défaut, elles sont trois : `claude`, `gemini` et `chatgpt`. Pour n'en garder que certaines : `--only claude gemini`. Pour ajouter une IA locale : `--local`. Le niveau de raisonnement de ChatGPT est `high` par défaut (modifiable avec `--chatgpt-effort`).
